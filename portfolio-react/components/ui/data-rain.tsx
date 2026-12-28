@@ -1,5 +1,6 @@
-// component.tsx
-import { useEffect, useRef } from "react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 
 export interface DataRainPalette {
   calm: string;
@@ -14,11 +15,13 @@ export interface DataRainProps {
   obstacleRadius?: number;
   autopilot?: boolean;
   fullscreen?: boolean;
+  paused?: boolean;
   palette?: DataRainPalette;
 }
 
 interface EngineApi {
   refresh: () => void;
+  syncMotion: () => void;
 }
 
 type RGB = readonly [number, number, number];
@@ -119,7 +122,10 @@ export default function DataRain(props: DataRainProps) {
   const bloomRef = useRef<HTMLCanvasElement | null>(null);
   const propsRef = useRef<DataRainProps>(props);
   const apiRef = useRef<EngineApi | null>(null);
-  propsRef.current = props;
+
+  useEffect(() => {
+    propsRef.current = props;
+  }, [props]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -130,9 +136,8 @@ export default function DataRain(props: DataRainProps) {
     const bctx = bloom.getContext("2d");
     if (!ctx || !bctx) return undefined;
 
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let still = preference.matches || Boolean(propsRef.current.paused);
     const rand = mulberry32(7);
 
     let disposed = false;
@@ -335,7 +340,7 @@ export default function DataRain(props: DataRainProps) {
       if (live) liveTime += STEP;
 
       /* cursor source: real pointer > ghost > none */
-      const ghostOn = !reduced && autopilotOn && !pointerActive && live && liveTime - idleSince >= idleDelay;
+      const ghostOn = !still && autopilotOn && !pointerActive && live && liveTime - idleSince >= idleDelay;
       const src = pointerActive ? 2 : ghostOn ? 1 : 0;
       if (src === 1) {
         tgtX = w * (0.5 + 0.32 * Math.sin(0.37 * liveTime));
@@ -672,7 +677,7 @@ export default function DataRain(props: DataRainProps) {
     };
 
     const rebuildStatic = (): void => {
-      // reduced motion: parked cursor, pre-simulated field, ONE frame
+      // Render a still frame with the cursor parked inside the field.
       seedAll();
       active = 0;
       applyCount(true);
@@ -715,7 +720,7 @@ export default function DataRain(props: DataRainProps) {
 
       if (!initialised) return;
 
-      if (reduced) {
+      if (still) {
         rebuildStatic();
         return;
       }
@@ -730,7 +735,12 @@ export default function DataRain(props: DataRainProps) {
     /* ─────────────── input ─────────────── */
 
     const onMove = (e: PointerEvent): void => {
+      if (!live) return;
       const r = root.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        onLeave();
+        return;
+      }
       pointerX = e.clientX - r.left;
       pointerY = e.clientY - r.top;
       pointerActive = true;
@@ -748,7 +758,7 @@ export default function DataRain(props: DataRainProps) {
     /* ─────────────── main loop ─────────────── */
 
     const frame = (now: number): void => {
-      if (disposed) return;
+      if (disposed || !live || document.hidden) return;
       const dtRaw = Math.max(0, now - last);
       last = now;
       acc += Math.min(0.05, dtRaw / 1000);
@@ -794,6 +804,7 @@ export default function DataRain(props: DataRainProps) {
 
     const start = (): void => {
       cancelAnimationFrame(raf);
+      if (!live || disposed || document.hidden) return;
       last = performance.now();
       acc = 0;
       raf = requestAnimationFrame(frame);
@@ -805,6 +816,20 @@ export default function DataRain(props: DataRainProps) {
         raf = 0;
       } else if (live && !disposed) {
         start();
+      }
+    };
+
+    const syncMotion = (): void => {
+      const next = preference.matches || Boolean(propsRef.current.paused);
+      if (still === next) return;
+      still = next;
+      live = !still;
+      if (live) {
+        onLeave();
+        start();
+      } else {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
 
@@ -821,10 +846,11 @@ export default function DataRain(props: DataRainProps) {
     ro.observe(root);
 
     apiRef.current = {
+      syncMotion,
       refresh: () => {
         if (disposed || !initialised) return;
         buildStyles();
-        if (reduced) {
+        if (still) {
           rebuildStatic();
         } else {
           applyCount(false);
@@ -832,7 +858,7 @@ export default function DataRain(props: DataRainProps) {
       },
     };
 
-    if (reduced) {
+    if (still) {
       initialised = true;
       rebuildStatic();
     } else {
@@ -840,15 +866,17 @@ export default function DataRain(props: DataRainProps) {
       render();
       initialised = true;
       live = true;
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onMove, { passive: true });
-      window.addEventListener("pointerup", onUp, { passive: true });
-      window.addEventListener("pointercancel", onLeave, { passive: true });
-      window.addEventListener("blur", onLeave);
-      document.documentElement.addEventListener("pointerleave", onLeave);
-      document.addEventListener("visibilitychange", onVisibility);
       start();
     }
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onLeave, { passive: true });
+    window.addEventListener("blur", onLeave);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    document.addEventListener("visibilitychange", onVisibility);
+    preference.addEventListener("change", syncMotion);
 
     return () => {
       disposed = true;
@@ -862,6 +890,7 @@ export default function DataRain(props: DataRainProps) {
       window.removeEventListener("blur", onLeave);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
+      preference.removeEventListener("change", syncMotion);
       ro.disconnect();
       apiRef.current = null;
       haloGradient = null;
@@ -870,8 +899,11 @@ export default function DataRain(props: DataRainProps) {
 
   const palette = props.palette;
   useEffect(() => {
+    apiRef.current?.syncMotion();
+  }, [props.paused]);
+  useEffect(() => {
     apiRef.current?.refresh();
-  }, [props.count, palette?.calm, palette?.mid, palette?.hot]);
+  }, [props.count, props.flowSpeed, props.obstacleRadius, palette?.calm, palette?.mid, palette?.hot]);
 
   const fullscreen = props.fullscreen ?? true;
   const cls =
@@ -884,5 +916,24 @@ export default function DataRain(props: DataRainProps) {
       <div className="dr-vignette" />
       <div className="dr-grain" />
     </div>
+  );
+}
+
+export function DataRainDemo() {
+  const [playing, setPlaying] = useState(false);
+
+  return (
+    <>
+      <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 bg-[#07111a] sm:h-64">
+        <DataRain count={360} fullscreen={false} paused={!playing} />
+      </div>
+      <button
+        type="button"
+        onClick={() => setPlaying((value) => !value)}
+        className="glass-button mt-4 min-h-11 rounded-xl px-4 font-mono text-sm text-green-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-400 motion-reduce:hidden"
+      >
+        {playing ? "Pause data rain" : "Play data rain"}
+      </button>
+    </>
   );
 }
