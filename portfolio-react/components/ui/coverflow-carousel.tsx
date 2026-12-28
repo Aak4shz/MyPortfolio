@@ -8,13 +8,11 @@ import { cn } from "@/lib/utils";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
+const arrowButton = "glass-button absolute top-1/2 z-[200] flex size-11 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400 disabled:opacity-50";
+
 export interface CoverflowSlide {
-  src: string;
-  alt: string;
-  title?: string;
-  subtitle?: string;
-  badge?: string;
-  meta?: { label: string; value: string }[];
+  title: string;
+  color: string;
 }
 
 export interface CoverflowCarouselProps {
@@ -50,11 +48,11 @@ export function CoverflowCarousel({
   perspective = 3,
   falloff = 0.56,
   fade = 0.1,
-  cardWidth = "clamp(200px, 26vw, 320px)",
+  cardWidth = "clamp(144px, 33vw, 300px)",
   gap = 0.06,
   loop = true,
   showCaption = false,
-  showPagination = false,
+  showPagination = true,
   showNavigation = true,
   label = "Cover carousel",
   className,
@@ -120,7 +118,7 @@ export function CoverflowCarousel({
 
       // A card is teleported across the ring at exactly half a turn out, so it
       // has to be gone by then or the jump is visible.
-      const edge = loop ? Math.min(1, Math.max(0, count / 2 - distance)) : 1;
+      const edge = loop && count > 1 ? Math.min(1, Math.max(0, count / 2 - distance)) : 1;
       card.style.opacity = String(Math.max(0, 1 - fade * distance) * edge);
       card.style.zIndex = String(100 - Math.round(distance));
     });
@@ -132,9 +130,10 @@ export function CoverflowCarousel({
       targetRef.current = target;
       setSelected(indexAt(target));
 
+      const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const step = () => {
         const remaining = target - posRef.current;
-        if (Math.abs(remaining) < 0.0004) {
+        if (preference.matches || Math.abs(remaining) < 0.0004) {
           posRef.current = target;
           paint();
           rafRef.current = null;
@@ -144,7 +143,7 @@ export function CoverflowCarousel({
         paint();
         rafRef.current = requestAnimationFrame(step);
       };
-      rafRef.current = requestAnimationFrame(step);
+      step();
     },
     [indexAt, paint],
   );
@@ -170,6 +169,8 @@ export function CoverflowCarousel({
   );
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (count < 2 || !event.isPrimary || event.button !== 0) return;
+
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -198,8 +199,6 @@ export function CoverflowCarousel({
     drag.v = ((posRef.current - previous) / Math.max(now - drag.t, 1)) * 1000;
     drag.t = now;
 
-    const index = indexAt(posRef.current);
-    if (index !== selected) setSelected(index);
     paint();
   };
 
@@ -207,7 +206,9 @@ export function CoverflowCarousel({
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
-    const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
+    const carried = event.type === "pointerup" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? Math.max(-2, Math.min(2, drag.v * 0.18))
+      : 0;
     settle(clamp(Math.round(posRef.current + carried)));
   };
 
@@ -235,46 +236,31 @@ export function CoverflowCarousel({
     [],
   );
 
-  const active = slides[selected];
+  if (count === 0) return null;
 
   return (
-    <div
-      className={cn("w-full select-none", className)}
-      style={{ ["--cf-card" as string]: cardWidth }}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={label}
-    >
+    <div className={cn("w-full select-none", className)} style={{ ["--cf-card" as string]: cardWidth }} role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="relative">
         <div
           ref={frameRef}
-          tabIndex={0}
+          tabIndex={count > 1 ? 0 : undefined}
+          role="group"
+          aria-label={count > 1 ? "Use the arrow keys to browse samples" : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") {
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
               event.preventDefault();
-              nudge(-1);
-            } else if (event.key === "ArrowRight") {
-              event.preventDefault();
-              nudge(1);
+              nudge(event.key === "ArrowLeft" ? -1 : 1);
             }
           }}
-          className="cursor-grab overflow-hidden py-10 outline-none ring-green-400/50 focus-visible:ring-1 active:cursor-grabbing"
-          style={{
-            perspective: `calc(var(--cf-card) * ${perspective})`,
-            touchAction: "pan-y",
-          }}
+          className="cursor-grab overflow-hidden rounded-2xl py-8 outline-none ring-green-400 focus-visible:ring-2 focus-visible:ring-inset active:cursor-grabbing"
+          style={{ perspective: `calc(var(--cf-card) * ${perspective})`, touchAction: "pan-y" }}
         >
-          <div
-            className="relative select-none"
-            style={{
-              height: "var(--cf-card)",
-              transformStyle: "preserve-3d",
-            }}
-          >
+          <div className="relative" style={{ height: "var(--cf-card)", transformStyle: "preserve-3d" }}>
             {slides.map((slide, index) => (
               <div
                 key={index}
@@ -283,117 +269,67 @@ export function CoverflowCarousel({
                 }}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={`${index + 1} of ${count}`}
+                aria-label={`${slide.title}, ${index + 1} of ${count}`}
+                aria-hidden={index !== selected}
                 className={cn(
-                  "absolute left-1/2 top-0 aspect-square overflow-hidden rounded-2xl border border-white/20 bg-zinc-900/90 shadow-[0_16px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.25)] will-change-transform backdrop-blur-md",
+                  "absolute left-1/2 top-0 aspect-square overflow-hidden rounded-2xl border border-white/20 bg-zinc-900 shadow-lg will-change-transform",
+                  index === 0 ? "opacity-100" : "opacity-0",
                   cardClassName,
                 )}
-                style={{ width: "var(--cf-card)" }}
+                style={{
+                  width: "var(--cf-card)",
+                  transform: "translateX(-50%)",
+                  backgroundImage: `radial-gradient(circle at 35% 30%, ${slide.color}60, transparent 65%), linear-gradient(135deg, #111827, #020308)`,
+                }}
               >
-                {/* Visual Image / Screenshot */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.src}
-                  alt={slide.alt}
-                  draggable={false}
-                  className="h-full w-full select-none object-cover opacity-90 transition-opacity duration-300 hover:opacity-100"
-                />
-
-                {/* Glass highlight overlay */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                {/* On-card Badge */}
-                {slide.badge && (
-                  <div className="absolute top-3 left-3 z-10">
-                    <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-green-400">
-                      {slide.badge}
-                    </span>
-                  </div>
-                )}
-
-                {/* On-card quick title */}
-                <div className="absolute bottom-3 left-3 right-3 z-10">
-                  <p className="truncate font-mono text-xs font-bold text-white drop-shadow-md">
-                    {slide.title}
-                  </p>
-                </div>
+                <span aria-hidden="true" className="absolute inset-[27%] rotate-45 rounded border border-current" style={{ color: slide.color }} />
+                <p aria-hidden="true" className="absolute bottom-3 left-3 font-mono text-sm font-bold">{slide.title}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {showNavigation && (
+        {showNavigation && count > 1 && (
           <>
             <button
               type="button"
               aria-label="Previous slide"
+              disabled={!loop && selected === 0}
               onClick={() => nudge(-1)}
-              className="glass-button absolute left-2 top-1/2 z-[200] -translate-y-1/2 rounded-full p-2 text-white shadow-lg transition hover:scale-110 active:scale-95"
+              className={cn(arrowButton, "left-0")}
             >
-              <ChevronLeft className="size-5 text-green-400" />
+              <ChevronLeft aria-hidden="true" className="size-5 text-green-400" />
             </button>
             <button
               type="button"
               aria-label="Next slide"
+              disabled={!loop && selected === count - 1}
               onClick={() => nudge(1)}
-              className="glass-button absolute right-2 top-1/2 z-[200] -translate-y-1/2 rounded-full p-2 text-white shadow-lg transition hover:scale-110 active:scale-95"
+              className={cn(arrowButton, "right-0")}
             >
-              <ChevronRight className="size-5 text-green-400" />
+              <ChevronRight aria-hidden="true" className="size-5 text-green-400" />
             </button>
           </>
         )}
       </div>
 
-      {showCaption && active?.title && (
-        <div
-          key={selected}
-          className="glass-panel mx-auto mt-4 flex max-w-lg flex-col items-center rounded-2xl p-6 text-center duration-300 animate-in fade-in"
-        >
-          {active.badge && (
-            <span className="glass-pill mb-2 rounded-full px-3 py-0.5 font-mono text-[10px] tracking-wider text-green-400">
-              {active.badge}
-            </span>
-          )}
-          <p className="font-mono text-lg font-bold tracking-tight text-white">
-            {active.title}
-          </p>
-          {active.subtitle && (
-            <p className="mt-1 font-mono text-xs text-zinc-300">
-              {active.subtitle}
-            </p>
-          )}
-          {active.meta && active.meta.length > 0 && (
-            <dl className="mt-4 w-full max-w-sm space-y-1 text-xs">
-              {active.meta.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex justify-between border-b border-white/10 py-1.5 last:border-0"
-                >
-                  <dt className="text-zinc-400">{row.label}</dt>
-                  <dd className="font-mono font-medium text-green-400">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      )}
+      <p aria-live="polite" className={showCaption ? "text-center font-mono text-sm" : "sr-only"}>
+        {slides[selected]?.title}, {selected + 1} of {count}
+      </p>
 
-      {showPagination && (
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {slides.map((_, index) => (
+      {showPagination && count > 1 && (
+        <div className="-mt-2 flex items-center justify-center">
+          {slides.map((slide, index) => (
             <button
               key={index}
               type="button"
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={`Show ${slide.title}`}
               aria-current={index === selected}
               onClick={() => goTo(index)}
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-300",
-                index === selected
-                  ? "w-6 bg-green-400 opacity-100"
-                  : "w-1.5 bg-white/40 opacity-40 hover:opacity-75",
-              )}
-            />
+              className="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-green-400"
+            >
+              <span aria-hidden="true" className={cn("h-2 rounded-full", index === selected ? "w-5 bg-green-400" : "w-2 bg-zinc-400")} />
+            </button>
           ))}
         </div>
       )}
