@@ -1,132 +1,129 @@
 #!/usr/bin/env node
-/* ==========================================================================
-   build.js — Simple dev server and build script
-   Usage: node scripts/build.js [serve|build]
-   ========================================================================== */
+import { cpSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 
-import { createServer } from 'http';
-import { readFileSync, existsSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'fs';
-import { join, extname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dist = join(root, 'dist');
+const siteUrl = process.env.SITE_URL?.trim() ? new URL(process.env.SITE_URL) : null;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = resolve(__filename, '..');
-const ROOT = resolve(__dirname, '..');
-const DIST = join(ROOT, 'dist');
-
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.xml': 'application/xml; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8'
-};
-
-function getMimeType(filePath) {
-  return MIME_TYPES[extname(filePath).toLowerCase()] || 'application/octet-stream';
+if (siteUrl) {
+  if (!['http:', 'https:'].includes(siteUrl.protocol) || siteUrl.username || siteUrl.password || siteUrl.search || siteUrl.hash) {
+    throw new Error('SITE_URL must be an HTTP(S) URL without credentials, a query, or a fragment');
+  }
+  siteUrl.pathname = `${siteUrl.pathname.replace(/\/+$/, '')}/`;
 }
 
-function serveFile(res, filePath, statusCode = 200) {
-  try {
-    const content = readFileSync(filePath);
-    res.writeHead(statusCode, { 'Content-Type': getMimeType(filePath) });
-    res.end(content);
-  } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('404 Not Found');
-  }
-}
+const basePath = siteUrl?.pathname ?? '/';
 
-function serveDev(req, res) {
-  let filePath = join(ROOT, req.url === '/' ? '/index.html' : req.url);
-
-  // Handle SPA routing - fallback to index.html for non-asset paths
-  if (!existsSync(filePath) && !extname(filePath)) {
-    filePath = join(ROOT, 'index.html');
-  }
-
-  if (existsSync(filePath)) {
-    serveFile(res, filePath);
-  } else {
-    serveFile(res, join(ROOT, '404.html'), 404);
-  }
+function escapeMarkup(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
 function build() {
-  console.log('🔨 Building for production...');
-
-  // Clean dist
-  if (existsSync(DIST)) rmSync(DIST, { recursive: true });
-  mkdirSync(DIST, { recursive: true });
-
-  // Copy all files except dev-only
-  const excludeDirs = ['.git', 'scripts', 'components', '.github', 'node_modules'];
-  const excludeFiles = ['.md', 'LICENSE', 'README.md'];
-
-  function copyDir(src, dest) {
-    const entries = readFileSync(src, { encoding: 'utf8', recursive: true });
-    // This is a simplified copy - in reality you'd use a proper recursive copy
-    // For now, just copy the main structure
-  }
-
-  // Simple copy of required files/dirs
-  const toCopy = [
-    'index.html',
-    '404.html',
-    'robots.txt',
-    'sitemap.xml',
-    'CNAME',
-    'assets'
-  ];
-
-  for (const item of toCopy) {
-    const src = join(ROOT, item);
-    const dest = join(DIST, item);
-    if (existsSync(src)) {
-      cpSync(src, dest, { recursive: true });
-      console.log(`  ✅ Copied ${item}`);
+  const pages = ['index.html', '404.html'].map((name) => {
+    const html = readFileSync(join(root, name), 'utf8');
+    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+      if (/\bsrc\s*=/i.test(match[1])) continue;
+      const lineOffset = html.slice(0, match.index).split('\n').length - 1;
+      new Script(match[2], { filename: name, lineOffset });
     }
+    return [name, html];
+  });
+  const robots = readFileSync(join(root, 'robots.txt'), 'utf8').trimEnd();
+
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist);
+  for (const [name, html] of pages) {
+    let content = html;
+    if (name === '404.html') {
+      content = html.replace('href="/"', () => `href="${escapeMarkup(basePath)}"`);
+    } else if (siteUrl) {
+      const canonical = escapeMarkup(siteUrl.href);
+      content = html.replace('</head>', () => `  <link rel="canonical" href="${canonical}">\n  <meta property="og:url" content="${canonical}">\n</head>`);
+    }
+    writeFileSync(join(dist, name), content);
   }
+  cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
+  cpSync(join(root, '.nojekyll'), join(dist, '.nojekyll'));
 
-  console.log(`✨ Build complete! Output in ${DIST}`);
-  console.log('📦 Deploy with: npx gh-pages -d dist');
+  const sitemap = siteUrl && basePath === '/' ? `\nSitemap: ${new URL('sitemap.xml', siteUrl).href}\n` : '';
+  writeFileSync(join(dist, 'robots.txt'), `${robots}\n${sitemap}`);
+  if (siteUrl) {
+    writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeMarkup(siteUrl.href)}</loc></url>\n</urlset>\n`);
+  }
+  console.log('Built static portfolio in dist/');
 }
 
-function startServer(port = 3000) {
-  const server = createServer(serveDev);
-  server.listen(port, () => {
-    console.log(`🚀 Dev server running at http://localhost:${port}`);
-    console.log('📁 Serving from:', ROOT);
-    console.log('⚡ Press Ctrl+C to stop');
-  });
+function serve() {
+  build();
+  const contentType = {
+    '.css': 'text/css; charset=utf-8',
+    '.gif': 'image/gif',
+    '.html': 'text/html; charset=utf-8',
+    '.ico': 'image/x-icon',
+    '.jpeg': 'image/jpeg',
+    '.jpg': 'image/jpeg',
+    '.js': 'text/javascript; charset=utf-8',
+    '.pdf': 'application/pdf',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+    '.txt': 'text/plain; charset=utf-8',
+    '.webp': 'image/webp',
+    '.xml': 'application/xml; charset=utf-8',
+  };
+  const port = Number(process.env.PORT ?? 3000);
+  const server = createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
 
-  process.on('SIGINT', () => {
-    console.log('\n👋 Shutting down...');
-    server.close(() => process.exit(0));
+    try {
+      const { pathname, search } = new URL(req.url, 'http://localhost');
+      if (basePath !== '/' && pathname === basePath.slice(0, -1)) {
+        res.writeHead(308, { Location: `${basePath}${search}` }).end();
+        return;
+      }
+      if (pathname.startsWith(basePath)) {
+        const requested = decodeURIComponent(pathname.slice(basePath.length)) || 'index.html';
+        const candidate = resolve(dist, requested);
+        if (candidate.startsWith(`${dist}${sep}`)) {
+          const file = realpathSync(candidate);
+          if (file.startsWith(`${dist}${sep}`)) {
+            const contents = readFileSync(file);
+            res.writeHead(200, { 'Content-Type': contentType[extname(file)] ?? 'application/octet-stream' });
+            res.end(contents);
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      if (error instanceof URIError || ['ERR_INVALID_URL', 'ERR_INVALID_ARG_VALUE'].includes(error.code)) {
+        res.writeHead(400).end();
+        return;
+      }
+      if (!['ENOENT', 'ENOTDIR', 'EISDIR'].includes(error.code)) {
+        console.error(error);
+        res.writeHead(500).end();
+        return;
+      }
+    }
+
+    res.writeHead(404, { 'Content-Type': contentType['.html'] });
+    res.end(readFileSync(join(dist, '404.html')));
+  });
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Preview: http://127.0.0.1:${server.address().port}${basePath}`);
   });
 }
 
-const command = process.argv[2] || 'serve';
-
-switch (command) {
-  case 'build':
-    build();
-    break;
-  case 'serve':
-    startServer(3000);
-    break;
-  default:
-    console.log('Usage: node scripts/build.js [serve|build]');
-    process.exit(1);
+const command = process.argv[2] ?? 'serve';
+if (command === 'build') build();
+else if (command === 'serve') serve();
+else {
+  console.error('Usage: node scripts/build.js [serve|build]');
+  process.exitCode = 1;
 }
