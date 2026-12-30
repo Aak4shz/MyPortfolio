@@ -1,799 +1,396 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aakash — Linux Engineer | I use Arch, btw</title>
-  <meta name="description" content="Aakash — BCA student from Ranchi, Arch Linux devotee building Umbrella-Corporation_OS. Self-hosting evangelist, terminal purist.">
-  <meta name="theme-color" content="#0a0a0a">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Personalize the display name in the header and update the page and social titles here. -->
+  <title>Linux systems and self-hosting</title>
+  <meta name="description" content="Linux systems portfolio featuring a custom Arch Linux ISO, a self-hosted homelab, and programming projects.">
+  <meta name="theme-color" content="#0c141c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Linux systems and self-hosting">
+  <meta property="og:description" content="A custom Arch Linux ISO, a self-hosted homelab, and programming projects.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <style>
-    /* === RESET === */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-    }
-
-    /* === VARIABLES === */
     :root {
-      --terminal-green: #00ff41;
-      --deep-black: #0a0a0a;
-      --card-black: #121315;
-      --ghost-green: rgba(0, 255, 65, 0.08);
-      --white: #ffffff;
-      --muted: #8fb3b0;
-      --red: #ff0844;
-
-      --glow-sm: 0 0 10px rgba(0, 255, 65, 0.3);
-      --glow-md: 0 0 20px rgba(0, 255, 65, 0.4);
-      --glow-lg: 0 0 30px rgba(0, 255, 65, 0.5);
-
-      --border: 2px solid var(--terminal-green);
-      --border-dim: 1px solid rgba(0, 255, 65, 0.2);
+      color-scheme: dark;
+      --page: #0c141c;
+      --panel: #111e28;
+      --line: #344856;
+      --control: #657d8e;
+      --ink: #e8f0f5;
+      --secondary: #adbfca;
+      --accent: #9ce2b7;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     }
 
-    /* === BASE === */
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      background: var(--deep-black);
-      color: var(--white);
-      overflow-x: hidden;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, sans-serif;
     }
 
-    ::selection {
-      background: var(--ghost-green);
-      color: var(--terminal-green);
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1, h2, h3 { line-height: 1.15; }
+    h2 { font-size: clamp(1.75rem, 4vw, 2.25rem); }
+    p, dd { overflow-wrap: anywhere; }
+    a { color: var(--accent); text-underline-offset: 0.22em; }
+    code { font-family: var(--mono); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
     }
 
-    /* === LAYOUT === */
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    section { padding: 120px 0; position: relative; z-index: 1; }
+    .wrap {
+      width: min(70rem, 100% - clamp(2rem, 8vw, 6rem));
+      margin-inline: auto;
+    }
 
-    /* === HEADER === */
-    .header {
+    .skip-link {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--deep-black);
-      border-bottom: var(--border-dim);
-      z-index: 1000;
-      backdrop-filter: blur(8px);
+      inset: 0.75rem auto auto 0.75rem;
+      z-index: 1;
+      padding: 0.5rem 0.75rem;
+      background: var(--ink);
+      color: var(--page);
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus { transform: none; }
+    .header { border-bottom: 1px solid var(--line); }
+
+    .header-inner, nav, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .header-inner {
-      display: flex;
-      align-items: center;
+      min-block-size: 4.25rem;
       justify-content: space-between;
-      height: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
+      gap: 0 1.5rem;
+      padding-block: 0.5rem;
     }
 
-    .logo {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--white);
+    .brand, nav a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      color: var(--ink);
+      font: 0.875rem var(--mono);
       text-decoration: none;
     }
 
-    .logo span { color: var(--terminal-green); }
+    .brand { gap: 0.5rem; font-weight: 700; }
+    .prompt { color: var(--accent); font-family: var(--mono); }
+    nav { column-gap: clamp(1rem, 3vw, 2rem); }
+    nav a { color: var(--secondary); }
+    nav a:hover, .brand:hover { color: var(--accent); text-decoration: underline; }
 
-    .nav {
-      display: flex;
-      gap: 32px;
-    }
-
-    .nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 14px;
-      transition: color 0.2s;
-    }
-
-    .nav a:hover { color: var(--terminal-green); }
-
-    /* === HERO === */
     .hero {
-      min-height: 100vh;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2.25rem, 6vw, 6rem);
+      padding-block: clamp(3rem, 7vw, 6rem);
+    }
+
+    h1 {
+      max-width: 13ch;
+      font-size: clamp(2.7rem, 6.8vw, 5.5rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .intro {
+      max-width: 43ch;
+      margin-block: 1.25rem 1.75rem;
+      color: var(--secondary);
+      font-size: clamp(1rem, 2vw, 1.175rem);
+    }
+
+    .actions { gap: 0.75rem; }
+
+    .button {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      padding-top: 64px;
-    }
-
-    #matrix {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      opacity: 0.15;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      max-width: 800px;
-    }
-
-    .hero-eyebrow {
-      color: var(--terminal-green);
-      font-size: 14px;
-      margin-bottom: 16px;
-      opacity: 0;
-      animation: fadeUp 0.6s 0.2s forwards;
-    }
-
-    .hero-name {
-      font-size: 72px;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 24px;
-      color: var(--white);
-      opacity: 0;
-      animation: fadeUp 0.6s 0.4s forwards;
-    }
-
-    .hero-name::after {
-      content: '_';
-      color: var(--terminal-green);
-      animation: blink 1s infinite;
-    }
-
-    .hero-subtitle {
-      font-size: 18px;
-      color: var(--muted);
-      margin-bottom: 48px;
-      opacity: 0;
-      animation: fadeUp 0.6s 0.6s forwards;
-    }
-
-    .hero-cta {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      opacity: 0;
-      animation: fadeUp 0.6s 0.8s forwards;
-    }
-
-    /* === BUTTONS === */
-    .btn {
-      padding: 16px 32px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
+      min-block-size: 2.75rem;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--control);
+      border-radius: 0.3rem;
+      background: var(--panel);
+      color: var(--ink);
+      font: 600 0.875rem/1.35 system-ui, sans-serif;
       text-decoration: none;
-      border: var(--border);
-      background: transparent;
-      color: var(--terminal-green);
       cursor: pointer;
-      transition: all 0.3s;
-      display: inline-block;
     }
 
-    .btn:hover {
-      background: var(--ghost-green);
-      box-shadow: var(--glow-md);
+    .button:hover { border-color: var(--accent); }
+    .button-primary { border-color: var(--accent); background: var(--accent); color: var(--page); }
+    .button-primary:hover { background: #bceece; }
+
+    .profile, .terminal-console {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      background: var(--panel);
     }
 
-    .btn-primary {
-      background: var(--terminal-green);
-      color: var(--deep-black);
+    .profile-title {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--secondary);
+      font: 0.875rem/1.4 var(--mono);
     }
 
-    .btn-primary:hover {
-      box-shadow: var(--glow-lg);
+    .profile-body { padding: clamp(1rem, 3vw, 1.5rem); }
+    .profile-body .prompt { margin-bottom: 0.85rem; font-size: 0.875rem; }
+    .profile-body p:last-child { color: var(--secondary); }
+
+    .section {
+      padding-block: clamp(2.5rem, 6vw, 4rem);
+      border-top: 1px solid var(--line);
     }
 
-    /* === SECTION HEADER === */
-    .section-header {
-      margin-bottom: 64px;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.6s;
-    }
+    .section h2 { margin-bottom: 1.5rem; }
 
-    .section-header.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .section-tag {
-      color: var(--terminal-green);
-      font-size: 14px;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .section-title {
-      font-size: 48px;
-      font-weight: 700;
-      color: var(--white);
-      margin-bottom: 16px;
-    }
-
-    .section-subtitle {
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 600px;
-    }
-
-    /* === CARD === */
-    .card {
-      background: var(--card-black);
-      border: var(--border-dim);
-      padding: 32px;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.6s;
-    }
-
-    .card.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .card:hover {
-      border-color: var(--terminal-green);
-      box-shadow: var(--glow-sm);
-    }
-
-    /* === GRID === */
-    .grid {
+    .project-grid {
       display: grid;
-      gap: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      background: var(--line);
     }
 
-    .grid-2 { grid-template-columns: repeat(2, 1fr); }
-    .grid-3 { grid-template-columns: repeat(3, 1fr); }
-
-    @media (max-width: 768px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
-
-    /* === BENTO === */
-    .bento {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 16px;
-    }
-
-    .bento-item {
-      grid-column: span 2;
-      background: var(--card-black);
-      border: var(--border-dim);
-      padding: 24px;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.6s;
-    }
-
-    .bento-item.visible { opacity: 1; transform: translateY(0); }
-    .bento-item:hover { border-color: var(--terminal-green); box-shadow: var(--glow-sm); }
-
-    .bento-item.span-3 { grid-column: span 3; }
-
-    .bento-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--white);
-      margin-bottom: 8px;
-    }
-
-    .bento-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .chips {
+    .project {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      list-style: none;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: clamp(1.15rem, 3vw, 1.85rem);
+      background: var(--panel);
     }
 
-    .chip {
-      font-size: 11px;
-      color: var(--terminal-green);
-      background: var(--ghost-green);
-      padding: 4px 12px;
-      border: 1px solid rgba(0, 255, 65, 0.3);
+    .project h3 { font-size: clamp(1.125rem, 2vw, 1.35rem); overflow-wrap: anywhere; }
+    .project p, .skills-list dd, .contact-copy { color: var(--secondary); }
+    .project .tools {
+      margin-top: auto;
+      color: var(--accent);
+      font: 0.8125rem/1.5 var(--mono);
     }
 
-    /* === TERMINAL === */
-    .terminal {
-      background: var(--card-black);
-      border: var(--border);
-      box-shadow: var(--glow-sm);
-      max-width: 800px;
-      margin: 0 auto;
+    .skills-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 2rem;
     }
 
-    .terminal-header {
+    .skills-list dt { margin-bottom: 0.25rem; font-weight: 650; }
+
+    .terminal-console summary {
+      min-block-size: 2.75rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+    }
+
+    .terminal-console summary::marker { color: var(--accent); }
+    .terminal-body { padding: 0 1rem 1rem; }
+
+    .terminal-output {
+      max-block-size: 15rem;
+      margin: 0.75rem 0;
+      overflow: auto;
+      white-space: pre-wrap;
+      font: 0.875rem/1.55 var(--mono);
+    }
+
+    .terminal-output:empty { margin: 0; }
+    .terminal-output p { margin-block: 0.5rem; }
+
+    .terminal-command {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-bottom: var(--border-dim);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.4rem;
     }
 
-    .terminal-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
+    .terminal-command input {
+      flex: 1 1 10rem;
+      min-inline-size: 4rem;
+      max-inline-size: 100%;
+      min-block-size: 2.75rem;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--control);
+      border-radius: 0.3rem;
+      background: var(--page);
+      color: var(--ink);
+      font: 0.875rem/1.45 var(--mono);
     }
 
-    .dot-red { background: #ff5f57; }
-    .dot-yellow { background: #ffbd2e; }
-    .dot-green { background: #28ca42; }
+    .contact-copy { max-width: 58ch; }
+    #contact:has(a) .contact-copy { display: none; }
+    .footer { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+    .footer a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 
-    .terminal-title {
-      font-size: 12px;
-      color: var(--muted);
-      margin-left: auto;
-    }
-
-    .terminal-body {
-      padding: 24px;
-      min-height: 300px;
-      font-size: 13px;
-    }
-
-    .terminal-line {
-      margin-bottom: 8px;
-      color: var(--white);
-    }
-
-    .terminal-prompt { color: var(--terminal-green); }
-    .terminal-input {
-      background: transparent;
-      border: none;
-      color: var(--white);
-      font-family: inherit;
-      font-size: inherit;
-      outline: none;
-      width: 100%;
-    }
-
-    /* === FOOTER === */
-    .footer {
-      position: relative;
-      z-index: 1;
-      padding: 48px 0;
-      border-top: var(--border-dim);
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .footer p { margin-bottom: 8px; }
-    .footer-green { color: var(--terminal-green); }
-
-    /* === ANIMATIONS === */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
-    }
-
-    /* === RESPONSIVE === */
-    @media (max-width: 768px) {
-      .hero-name { font-size: 48px; }
-      .section-title { font-size: 32px; }
-      .nav { display: none; }
-      .bento { grid-template-columns: 1fr; }
-      .bento-item, .bento-item.span-3 { grid-column: span 1; }
+    @media (max-width: 43rem) {
+      .hero, .project-grid, .skills-list { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
-<body>
-  <!-- MATRIX BACKGROUND (FULL PAGE) -->
-  <canvas id="matrix"></canvas>
-
-  <!-- HEADER -->
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="header">
-    <div class="header-inner">
-      <a href="#" class="logo">aakash<span>@</span>arch<span>:~$</span></a>
-      <nav class="nav">
-        <a href="#about">about</a>
-        <a href="#skills">skills</a>
-        <a href="#projects">projects</a>
-        <a href="#terminal">terminal</a>
-        <a href="#contact">contact</a>
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="prompt" aria-hidden="true">&gt;_</span><span id="name">Systems portfolio</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">Linux systems &amp; self-hosting</h1>
+        <p class="intro">I build a custom Arch Linux ISO and run a homelab for storage and backups.</p>
+        <div class="actions">
+          <a href="#projects" class="button button-primary">View projects</a>
+          <a href="#contact" class="button">Contact</a>
+        </div>
+      </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-eyebrow">// BCA Student · Ranchi, Jharkhand</div>
-      <h1 class="hero-name">AAKASH</h1>
-      <p class="hero-subtitle">I didn't just fall in love with Linux — I chose it. I use Arch, btw.</p>
-      <div class="hero-cta">
-        <a href="#projects" class="btn btn-primary">view my work ↓</a>
-        <a href="#terminal" class="btn">./terminal.sh</a>
-      </div>
-    </div>
-  </section>
+      <section class="profile" id="about" aria-labelledby="about-title">
+        <h2 class="profile-title" id="about-title">About</h2>
+        <div class="profile-body">
+          <p class="prompt" aria-hidden="true">$ cat ~/about.txt</p>
+          <p id="about-copy">I use Arch Linux and work with Bash and Git. My projects span Linux image customization, self-hosted services, and programming practice.</p>
+          <!-- Add a short verified bio, education, or location here when ready. -->
+        </div>
+      </section>
+    </section>
 
-  <!-- ABOUT -->
-  <section id="about">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">// 01</span>
-        <h2 class="section-title">~/about</h2>
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Selected projects</h2>
+      <div class="project-grid">
+        <article class="project">
+          <h3>Umbrella-Corporation_OS</h3>
+          <p>A custom Arch Linux live ISO built with archiso, with development tools included in the image.</p>
+          <p class="tools">Arch Linux · archiso</p>
+          <!-- <a href="YOUR_UMBRELLA_PROJECT_URL">View Umbrella-Corporation_OS</a> -->
+        </article>
+        <article class="project">
+          <h3>Homelab Server</h3>
+          <p>A self-hosted setup for home services, with storage and backups on personal hardware.</p>
+          <p class="tools">Self-hosting · Storage · Backups</p>
+          <!-- <a href="YOUR_HOMELAB_PROJECT_URL">View the homelab write-up</a> -->
+        </article>
+        <article class="project">
+          <h3>AI Chatbot</h3>
+          <p>A Python chat interface for experimenting with language models.</p>
+          <p class="tools">Python</p>
+          <!-- <a href="YOUR_CHATBOT_PROJECT_URL">View the AI Chatbot</a> -->
+        </article>
+        <article class="project">
+          <h3>Java Archives</h3>
+          <p>A collection of Java exercises and practice programs.</p>
+          <p class="tools">Java</p>
+          <!-- <a href="YOUR_JAVA_ARCHIVE_URL">View the Java archive</a> -->
+        </article>
       </div>
-      <div class="card">
-        <p style="margin-bottom: 16px;">I'm <strong>Aakash</strong> — a final-year BCA student from Ranchi, and an Arch Linux devotee. In 2023, I bought my first laptop. Six months later, Windows had quietly eaten most of my system's resources. I installed Arch Linux. I never looked back.</p>
-        <p style="margin-bottom: 16px;">Over the next year, I tested <strong>14 distros</strong> — Arch, NixOS, Gentoo, Kali, BlackArch, Fedora, Debian, and more. Each one taught me something different about control, transparency, and how a system should be built.</p>
-        <p style="margin-bottom: 16px;">Now I'm building <strong>Umbrella-Corporation_OS</strong> (a custom Arch ISO with Red Queen aesthetics), running a <strong>self-hosted homelab</strong> that replaced all my subscriptions, and working toward my first Linux Engineer role.</p>
-        <p style="color: var(--muted);">Discipline: 2-hour deep work cap · Daily 5km run · Learning Russian · Progress is a system, not a burst.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SKILLS -->
-  <section id="skills">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">// 02</span>
-        <h2 class="section-title">~/skills</h2>
-        <p class="section-subtitle">Languages, tools, and the security toolkit. From system-level C to Bash automation.</p>
-      </div>
-      <div class="bento">
-        <div class="bento-item span-3">
-          <div class="bento-title">⚡ Languages</div>
-          <div class="bento-desc">From system-level to scripting</div>
-          <ul class="chips">
-            <li class="chip">Java</li>
-            <li class="chip">C</li>
-            <li class="chip">C++</li>
-            <li class="chip">Python</li>
-            <li class="chip">Bash/Zsh</li>
-            <li class="chip">QML</li>
-          </ul>
-        </div>
-        <div class="bento-item span-3">
-          <div class="bento-title">🐧 Linux Systems</div>
-          <div class="bento-desc">Arch daily driver + 14 distros tested</div>
-          <ul class="chips">
-            <li class="chip">Arch Linux</li>
-            <li class="chip">NixOS</li>
-            <li class="chip">Fedora</li>
-            <li class="chip">Gentoo</li>
-            <li class="chip">Kali</li>
-            <li class="chip">BlackArch</li>
-          </ul>
-        </div>
-        <div class="bento-item">
-          <div class="bento-title">🛠️ Tools</div>
-          <div class="bento-desc">Terminal-first workflow</div>
-          <ul class="chips">
-            <li class="chip">Vim</li>
-            <li class="chip">VSCodium</li>
-            <li class="chip">Git</li>
-            <li class="chip">Kate</li>
-          </ul>
-        </div>
-        <div class="bento-item">
-          <div class="bento-title">🔐 Security</div>
-          <div class="bento-desc">BlackArch: 49+ tools</div>
-          <ul class="chips">
-            <li class="chip">Nmap</li>
-            <li class="chip">Burp Suite</li>
-            <li class="chip">Metasploit</li>
-          </ul>
-        </div>
-        <div class="bento-item">
-          <div class="bento-title">🚀 DevOps</div>
-          <div class="bento-desc">Docker in prod, K8s learning</div>
-          <ul class="chips">
-            <li class="chip">Docker</li>
-            <li class="chip">Kubernetes</li>
-            <li class="chip">systemd</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <dl class="skills-list">
+        <div><dt>Linux</dt><dd>Arch Linux, systemd, archiso</dd></div>
+        <div><dt>Programming</dt><dd>Bash, Python, Java</dd></div>
+        <div><dt>Infrastructure</dt><dd>Git, Docker, self-hosting</dd></div>
+      </dl>
+    </section>
 
-  <!-- PROJECTS -->
-  <section id="projects">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">// 03</span>
-        <h2 class="section-title">~/projects</h2>
-        <p class="section-subtitle">Built, not bought.</p>
-      </div>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3 style="color: var(--terminal-green); margin-bottom: 12px;">Umbrella-Corporation_OS</h3>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">Custom Arch distro themed around Red Queen / Umbrella Corp. Pre-bundles dev tools + AI toolchain. Bootable ISO via archiso with custom SDDM login.</p>
-          <ul class="chips">
-            <li class="chip">Arch Linux</li>
-            <li class="chip">archiso</li>
-            <li class="chip">SDDM</li>
-            <li class="chip">KDE Plasma</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3 style="color: var(--terminal-green); margin-bottom: 12px;">Homelab Server</h3>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">Self-hosted server that replaced all my subscriptions. Entertainment, storage, backups — all running 24/7 on my own hardware.</p>
-          <ul class="chips">
-            <li class="chip">self-hosting</li>
-            <li class="chip">privacy-first</li>
-            <li class="chip">24/7 uptime</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3 style="color: var(--terminal-green); margin-bottom: 12px;">Local AI Chatbot</h3>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">Self-hosted AI on Z.ai (GLM backend). No cloud, no subscriptions, no data leaving my network.</p>
-          <ul class="chips">
-            <li class="chip">Z.ai</li>
-            <li class="chip">GLM</li>
-            <li class="chip">Python</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3 style="color: var(--terminal-green); margin-bottom: 12px;">Java-Archives-by-AakasH</h3>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">GitHub archive of Java practice. Consistent, disciplined coding — proof that progress is a daily system.</p>
-          <ul class="chips">
-            <li class="chip">Java</li>
-            <li class="chip">GitHub</li>
-            <li class="chip">practice</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TERMINAL -->
-  <section id="terminal">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">// 04</span>
-        <h2 class="section-title">~/interactive-terminal</h2>
-        <p class="section-subtitle">Type <code style="color: var(--terminal-green);">help</code> and hit enter. Try <code style="color: var(--terminal-green);">neofetch</code> or <code style="color: var(--terminal-green);">sudo hire-me</code>.</p>
-      </div>
-      <div class="terminal">
-        <div class="terminal-header">
-          <div class="terminal-dot dot-red"></div>
-          <div class="terminal-dot dot-yellow"></div>
-          <div class="terminal-dot dot-green"></div>
-          <div class="terminal-title">guest@aakash-arch: ~/portfolio</div>
-        </div>
-        <div class="terminal-body" id="terminal-output">
-          <div class="terminal-line">Arch Linux 6.x (tty1)</div>
-          <div class="terminal-line">Last login: <span id="login-time"></span></div>
-          <div class="terminal-line" style="margin-bottom: 16px;">Type 'help' for available commands. Try 'neofetch'.</div>
-          <form id="terminal-form" style="display: flex; gap: 8px;">
-            <span class="terminal-prompt">guest@aakash-arch:~$</span>
-            <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false">
+    <section class="section" id="terminal" aria-labelledby="terminal-title" hidden>
+      <h2 id="terminal-title">Terminal</h2>
+      <details class="terminal-console">
+        <summary>Open the portfolio terminal</summary>
+        <div class="terminal-body">
+          <p id="terminal-hint">Type <code>help</code> to see the available commands.</p>
+          <div class="terminal-output" id="terminal-output" role="log" aria-label="Terminal output" tabindex="-1"></div>
+          <form id="terminal-form">
+            <label for="terminal-input">Command</label>
+            <div class="terminal-command">
+              <input type="text" id="terminal-input" aria-describedby="terminal-hint" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160">
+              <button type="submit" class="button">Run</button>
+            </div>
           </form>
         </div>
-      </div>
-    </div>
-  </section>
+      </details>
+    </section>
 
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="container">
-      <div class="section-header" style="text-align: center; max-width: 100%;">
-        <span class="section-tag">// 05</span>
-        <h2 class="section-title">sudo contact_me</h2>
-        <p class="section-subtitle" style="max-width: 100%; margin: 16px auto 32px;">Fellow Linux engineers, distro hoppers, self-hosting evangelists — let's talk.</p>
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p class="contact-copy">Contact details will be added here.</p>
+      <div class="actions">
+        <!-- <a class="button button-primary" href="mailto:YOUR_EMAIL">Email</a> -->
+        <!-- <a class="button" href="YOUR_GITHUB_URL">GitHub</a> -->
+        <!-- <a class="button" href="YOUR_LINKEDIN_URL">LinkedIn</a> -->
+        <!-- <a class="button" href="YOUR_RESUME_URL">Résumé</a> -->
       </div>
-      <div style="display: flex; gap: 16px; justify-content: center;">
-        <a href="mailto:aakash@example.com" class="btn btn-primary">echo "hello" | mail</a>
-        <a href="https://github.com/aakash" class="btn">github ↗</a>
-        <a href="https://linkedin.com/in/aakash" class="btn">linkedin ↗</a>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <p class="footer-green">sudo pacman -Syu life && systemctl start ambition.service</p>
-    <p>I use Arch, btw. Built with vanilla HTML/CSS/JS — no frameworks, no bloat.</p>
-    <p>© <span id="year"></span> Aakash — Ranchi, Jharkhand, India</p>
-  </footer>
+    <footer class="footer">
+      <a href="#top">Back to top</a>
+    </footer>
+  </main>
 
   <script>
-    // Matrix rain animation
-    const canvas = document.getElementById('matrix');
-    const ctx = canvas.getContext('2d');
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const chars = '01<>{}[]/\\$#アイウエオカキクケコ'.split('');
-    const drops = [];
-    const fontSize = 14;
-    const columns = canvas.width / fontSize;
-
-    for (let i = 0; i < columns; i++) {
-      drops[i] = Math.random() * canvas.height / fontSize;
-    }
-
-    function drawMatrix() {
-      ctx.fillStyle = 'rgba(10, 10, 10, 0.08)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#00ff41';
-      ctx.font = fontSize + 'px monospace';
-
-      for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
-      }
-    }
-
-    setInterval(drawMatrix, 50);
-
-    window.addEventListener('resize', () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    });
-
-    // Scroll animations
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.section-header, .card, .bento-item').forEach(el => {
-      observer.observe(el);
-    });
-
-    // Terminal
     const terminalForm = document.getElementById('terminal-form');
     const terminalInput = document.getElementById('terminal-input');
     const terminalOutput = document.getElementById('terminal-output');
-
-    document.getElementById('login-time').textContent = new Date().toLocaleString();
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    const commands = {
-      help: `Available commands:
-  help, whoami, about, skills, projects, neofetch, contact, sudo hire-me, clear`,
-
-      whoami: 'aakash — BCA student, Arch Linux devotee, future Linux Engineer',
-
-      about: `In 2023, I bought my first laptop. Six months later, Windows had eaten most of my system. I installed Arch. Never looked back.
-
-Over the next year, I tested 14 distros. Each taught me about control, transparency, and how systems should be built.
-
-Now I'm building Umbrella-Corporation_OS, running a self-hosted homelab, and working toward my first Linux Engineer role.
-
-I use Arch, btw.`,
-
-      skills: `languages    Java · C · C++ · Python · Bash/Zsh · QML
-linux        Arch (daily) · NixOS · Fedora · Gentoo · Kali · BlackArch
-tools        Vim · VSCodium · Kate · Claude Code · Git
-security     Nmap · Burp Suite · Metasploit (BlackArch: 49+ tools)
-devops       Docker (production) · Kubernetes (learning)`,
-
-      projects: `~/projects:
-  Umbrella-Corporation_OS    custom Arch distro · Red Queen theme
-  homelab                    self-hosted · replaced all subscriptions
-  local-ai-chatbot           Z.ai (GLM) · no cloud, no subscriptions
-  Java-Archives-by-AakasH    GitHub practice archive`,
-
-      neofetch: `                   -\`                   aakash@arch-portfolio
-                  .o+\`                  ---------------------
-                 \`ooo/                  OS: Arch Linux (btw)
-                \`+oooo:                 Kernel: 6.x
-               \`+oooooo:                Uptime: 24/7 (homelab)
-               -+ooooooo+:               Shell: bash / zsh
-             \`/:-:++oooo+:              DE: KDE Plasma
-            \`/++++/+++++++:             Theme: Umbrella Corp
-           \`/++++++++++++++:            Project: Umbrella-Corporation_OS
-          \`/+++ooooooooooooo/\`         Distros tested: 14 (Arch won)
-         ./ooosssso++ossss+ssso+\`       Goal: Linux Engineer
-        .oossssso-\`\`\`/ossssss+\`      Subscriptions: 0 (self-hosted)
-       -osssssso.       :ssssssso.       -------------------------
-      :osssssss/         :osssso+++.      I use Arch, btw.
-     /ossssssss/          +sssssooo/-
-   \`/ossssso+/:-        -:/+ossssso+-
-  \`+sso+:-\`                 \`.-/+oso:
- \`++:.                           \`-/+/
- .\`                                 \`/`,
-
-      contact: `github    → https://github.com/aakash
-linkedin  → https://linkedin.com/in/aakash
-mail      → aakash@example.com
-location  → Ranchi, Jharkhand, India
-
-> Fellow Linux engineers, distro hoppers — let's talk.`,
-
-      sudo: (args) => {
-        if (args[0] === 'hire-me') {
-          return '[sudo] permission granted ✓ — aakash@example.com — let's build something reliable. (I use Arch, btw.)';
-        }
-        return 'sudo: try `sudo hire-me`';
-      },
-
-      clear: () => {
-        const lines = terminalOutput.querySelectorAll('.terminal-line');
-        lines.forEach(line => {
-          if (!line.textContent.includes('Last login') &&
-              !line.textContent.includes('Type \'help\'') &&
-              !line.textContent.includes('Arch Linux')) {
-            line.remove();
-          }
-        });
-        return null;
-      }
-    };
-
-    terminalForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+    const commands = new Map([
+      ['help', () => [...commands.keys(), 'clear'].join(', ')],
+      ['whoami', () => document.getElementById('name').textContent],
+      ['about', () => document.getElementById('about-copy').textContent],
+      ['skills', () => Array.from(document.querySelectorAll('#skills dd'), (item) => item.textContent).join('\n')],
+      ['projects', () => Array.from(document.querySelectorAll('#projects h3'), (item) => item.textContent).join('\n')],
+      ['contact', () => 'See the Contact section for details.'],
+      ['neofetch', () => 'Portfolio theme: Arch Linux\nDisplay: Web terminal'],
+    ]);
+    terminalForm.addEventListener('submit', (event) => {
+      event.preventDefault();
       const input = terminalInput.value.trim();
+      terminalInput.value = '';
+      terminalInput.focus();
       if (!input) return;
 
-      // Echo command
-      const cmdLine = document.createElement('div');
-      cmdLine.className = 'terminal-line';
-      cmdLine.innerHTML = `<span class="terminal-prompt">guest@aakash-arch:~$</span> ${input}`;
-      terminalOutput.insertBefore(cmdLine, terminalForm);
-
-      // Execute command
-      const parts = input.split(' ');
-      const cmd = parts[0].toLowerCase();
-      const args = parts.slice(1);
-
-      let output;
-      if (cmd === 'sudo' && commands.sudo) {
-        output = commands.sudo(args);
-      } else if (commands[cmd]) {
-        output = typeof commands[cmd] === 'function' ? commands[cmd](args) : commands[cmd];
-      } else {
-        output = `bash: ${cmd}: command not found   (try: help)`;
+      const command = input.toLowerCase();
+      if (command === 'clear') {
+        terminalOutput.replaceChildren();
+        terminalOutput.tabIndex = -1;
+        return;
       }
 
-      if (output !== null) {
-        const outputLine = document.createElement('div');
-        outputLine.className = 'terminal-line';
-        outputLine.style.whiteSpace = 'pre-wrap';
-        outputLine.textContent = output;
-        terminalOutput.insertBefore(outputLine, terminalForm);
-      }
-
-      terminalInput.value = '';
+      const entry = document.createElement('p');
+      const prompt = document.createElement('span');
+      prompt.className = 'prompt';
+      prompt.textContent = '$ ';
+      const reply = commands.get(command);
+      entry.append(prompt, input, '\n', reply ? reply() : 'Command not found. Type help to see the available commands.');
+      terminalOutput.append(entry);
+      if (terminalOutput.childElementCount > 30) terminalOutput.firstElementChild.remove();
+      terminalOutput.tabIndex = 0;
       terminalOutput.scrollTop = terminalOutput.scrollHeight;
     });
 
-    // Focus terminal on click
-    document.querySelector('.terminal-body').addEventListener('click', () => {
-      terminalInput.focus();
-    });
+    document.getElementById('terminal').hidden = false;
   </script>
 </body>
 </html>
