@@ -10,3 +10,6 @@ service-account*.json
 
 # OS files
 .DS_Store
+
+# Static site build output
+/dist/
