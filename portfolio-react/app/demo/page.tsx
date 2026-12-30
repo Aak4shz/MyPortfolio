@@ -1,61 +1,50 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import DemoOne from "@/components/ui/demo";
-import FloatingDockDemo from "@/components/ui/floating-dock-demo";
 import { ArrowLeft } from "lucide-react";
+import { DataRainDemo } from "@/components/ui/data-rain";
+import CoverflowDemo from "@/components/ui/demo";
+import FloatingDockDemo from "@/components/ui/floating-dock-demo";
+
+export const metadata: Metadata = {
+  title: "Component demos",
+  description: "Try the navigation dock, coverflow carousel, and data rain animation.",
+};
 
 export default function DemoPage() {
   return (
-    <div className="min-h-screen bg-[#020308] p-6 text-white sm:p-12">
-      <div className="mx-auto max-w-6xl space-y-10">
-        <div className="flex items-center justify-between">
+    <main className="min-h-screen bg-[#020308] px-4 py-8 text-white sm:p-12">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header>
           <Link
             href="/"
-            className="glass-button inline-flex items-center gap-2 rounded-xl px-4 py-2 font-mono text-xs text-green-400 hover:text-white"
+            className="glass-button inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-mono text-sm text-green-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-400"
           >
-            <ArrowLeft className="size-3.5" />
-            <span>Return to Portfolio</span>
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Back to portfolio
           </Link>
-          <span className="font-mono text-xs text-zinc-500">
-            COMPONENTS/UI/DEMO.TSX & FLOATING-DOCK-DEMO.TSX
-          </span>
-        </div>
+          <h1 className="mt-6 font-mono text-3xl font-bold">Component demos</h1>
+        </header>
 
-        {/* Floating Dock Demo */}
-        <div className="glass-panel overflow-hidden rounded-3xl p-6 sm:p-10">
-          <div className="mb-4">
-            <span className="glass-pill rounded-full px-3 py-1 font-mono text-[11px] text-green-400">
-              NEW: FLOATING DOCK COMPONENT
-            </span>
-          </div>
-          <h1 className="mb-2 text-2xl font-bold font-mono text-white">
-            Floating Dock Navigation Demo
-          </h1>
-          <p className="mb-6 font-mono text-xs text-zinc-400">
-            macOS-inspired spring physics dock with magnification on hover, tooltips, and responsive mobile collapse.
-          </p>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8">
+        <section className="glass-panel rounded-3xl p-4 sm:p-8">
+          <h2 className="mb-4 font-mono text-xl font-bold">Navigation dock</h2>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-8">
             <FloatingDockDemo />
           </div>
-        </div>
+        </section>
 
-        {/* Coverflow Carousel Demo */}
-        <div className="glass-panel overflow-hidden rounded-3xl p-6 sm:p-10">
-          <div className="mb-4">
-            <span className="glass-pill rounded-full px-3 py-1 font-mono text-[11px] text-purple-400">
-              3D COVERFLOW CAROUSEL
-            </span>
-          </div>
-          <h2 className="mb-2 text-2xl font-bold font-mono text-white">
-            Coverflow Carousel Demo
-          </h2>
-          <p className="mb-8 font-mono text-xs text-zinc-400">
-            Interactive 3D coverflow carousel component integration with pointer drag & keyboard navigation.
+        <section className="glass-panel rounded-3xl p-4 sm:p-8">
+          <h2 className="font-mono text-xl font-bold">Coverflow carousel</h2>
+          <p className="mt-2 text-sm text-zinc-300">
+            Swipe through the samples, use the buttons, or press the arrow keys while the carousel has focus.
           </p>
-          <DemoOne />
-        </div>
+          <CoverflowDemo />
+        </section>
+
+        <section className="glass-panel rounded-3xl p-4 sm:p-8">
+          <h2 className="mb-4 font-mono text-xl font-bold">Data rain</h2>
+          <DataRainDemo />
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
