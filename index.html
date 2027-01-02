@@ -1,396 +1,62 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Personalize the display name in the header and update the page and social titles here. -->
-  <title>Linux systems and self-hosting</title>
-  <meta name="description" content="Linux systems portfolio featuring a custom Arch Linux ISO, a self-hosted homelab, and programming projects.">
-  <meta name="theme-color" content="#0c141c">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Linux systems and self-hosting">
-  <meta property="og:description" content="A custom Arch Linux ISO, a self-hosted homelab, and programming projects.">
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-  <style>
-    :root {
-      color-scheme: dark;
-      --page: #0c141c;
-      --panel: #111e28;
-      --line: #344856;
-      --control: #657d8e;
-      --ink: #e8f0f5;
-      --secondary: #adbfca;
-      --accent: #9ce2b7;
-      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Cyber-Sentry" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohit Kumar Ranjan - Cyber-Sentry Portfolio</title>
+  <meta name="description" content="Rohit Kumar Ranjan - Cybersecurity Student, CSE at LPU | Portfolio showcasing projects in web security, Linux administration, and AI." />
+  <meta name="keywords" content="Rohit Kumar Ranjan, Cybersecurity, CSE, LPU, Web Security, Linux Administration, AI, Portfolio, Cyber-Sentry" />
+  <meta name="author" content="Rohit Kumar Ranjan" />
+  <meta name="robots" content="index, follow" />
+  <meta name="msvalidate.01" content="C583920BDC18D1A545005264F90E2808" />
+
+ 
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rohitkumarranjan.in/" />
+  <meta property="og:title" content="Rohit Kumar Ranjan - Cyber-Sentry Portfolio" />
+  <meta property="og:description" content="Rohit Kumar Ranjan - Cybersecurity Student, CSE at LPU | Portfolio showcasing projects in web security, Linux administration, and AI." />
+
+ 
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://rohitkumarranjan.in/" />
+  <meta property="twitter:title" content="Rohit Kumar Ranjan - Cyber-Sentry Portfolio" />
+  <meta property="twitter:description" content="Rohit Kumar Ranjan - Cybersecurity Student, CSE at LPU | Portfolio showcasing projects in web security, Linux administration, and AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <meta name="theme-color" content="#121315" />
+  
+ 
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Rohit Kumar Ranjan",
+      "url": "https://rohitkumarranjan.in/",
+      "jobTitle": "Cybersecurity Student",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Lovely Professional University (LPU)"
+      },
+      "description": "Cybersecurity Student, CSE at LPU | Portfolio showcasing projects in web security, Linux administration, and AI.",
+      "knowsAbout": ["Cybersecurity", "Web Security", "Linux Administration", "Artificial Intelligence"]
     }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--page);
-      color: var(--ink);
-      font: 1rem/1.65 system-ui, sans-serif;
-    }
-
-    h1, h2, h3, p, dl, dd { margin: 0; }
-    h1, h2, h3 { line-height: 1.15; }
-    h2 { font-size: clamp(1.75rem, 4vw, 2.25rem); }
-    p, dd { overflow-wrap: anywhere; }
-    a { color: var(--accent); text-underline-offset: 0.22em; }
-    code { font-family: var(--mono); }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 4px;
-    }
-
-    .wrap {
-      width: min(70rem, 100% - clamp(2rem, 8vw, 6rem));
-      margin-inline: auto;
-    }
-
-    .skip-link {
-      position: fixed;
-      inset: 0.75rem auto auto 0.75rem;
-      z-index: 1;
-      padding: 0.5rem 0.75rem;
-      background: var(--ink);
-      color: var(--page);
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus { transform: none; }
-    .header { border-bottom: 1px solid var(--line); }
-
-    .header-inner, nav, .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .header-inner {
-      min-block-size: 4.25rem;
-      justify-content: space-between;
-      gap: 0 1.5rem;
-      padding-block: 0.5rem;
-    }
-
-    .brand, nav a {
-      display: inline-flex;
-      align-items: center;
-      min-block-size: 2.75rem;
-      color: var(--ink);
-      font: 0.875rem var(--mono);
-      text-decoration: none;
-    }
-
-    .brand { gap: 0.5rem; font-weight: 700; }
-    .prompt { color: var(--accent); font-family: var(--mono); }
-    nav { column-gap: clamp(1rem, 3vw, 2rem); }
-    nav a { color: var(--secondary); }
-    nav a:hover, .brand:hover { color: var(--accent); text-decoration: underline; }
-
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      align-items: center;
-      gap: clamp(2.25rem, 6vw, 6rem);
-      padding-block: clamp(3rem, 7vw, 6rem);
-    }
-
-    h1 {
-      max-width: 13ch;
-      font-size: clamp(2.7rem, 6.8vw, 5.5rem);
-      line-height: 0.98;
-      letter-spacing: -0.055em;
-    }
-
-    .intro {
-      max-width: 43ch;
-      margin-block: 1.25rem 1.75rem;
-      color: var(--secondary);
-      font-size: clamp(1rem, 2vw, 1.175rem);
-    }
-
-    .actions { gap: 0.75rem; }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-block-size: 2.75rem;
-      padding: 0.6rem 1rem;
-      border: 1px solid var(--control);
-      border-radius: 0.3rem;
-      background: var(--panel);
-      color: var(--ink);
-      font: 600 0.875rem/1.35 system-ui, sans-serif;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .button:hover { border-color: var(--accent); }
-    .button-primary { border-color: var(--accent); background: var(--accent); color: var(--page); }
-    .button-primary:hover { background: #bceece; }
-
-    .profile, .terminal-console {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: 0.5rem;
-      background: var(--panel);
-    }
-
-    .profile-title {
-      padding: 0.85rem 1.25rem;
-      border-bottom: 1px solid var(--line);
-      color: var(--secondary);
-      font: 0.875rem/1.4 var(--mono);
-    }
-
-    .profile-body { padding: clamp(1rem, 3vw, 1.5rem); }
-    .profile-body .prompt { margin-bottom: 0.85rem; font-size: 0.875rem; }
-    .profile-body p:last-child { color: var(--secondary); }
-
-    .section {
-      padding-block: clamp(2.5rem, 6vw, 4rem);
-      border-top: 1px solid var(--line);
-    }
-
-    .section h2 { margin-bottom: 1.5rem; }
-
-    .project-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 0.5rem;
-      background: var(--line);
-    }
-
-    .project {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      padding: clamp(1.15rem, 3vw, 1.85rem);
-      background: var(--panel);
-    }
-
-    .project h3 { font-size: clamp(1.125rem, 2vw, 1.35rem); overflow-wrap: anywhere; }
-    .project p, .skills-list dd, .contact-copy { color: var(--secondary); }
-    .project .tools {
-      margin-top: auto;
-      color: var(--accent);
-      font: 0.8125rem/1.5 var(--mono);
-    }
-
-    .skills-list {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem 2rem;
-    }
-
-    .skills-list dt { margin-bottom: 0.25rem; font-weight: 650; }
-
-    .terminal-console summary {
-      min-block-size: 2.75rem;
-      padding: 0.75rem 1rem;
-      cursor: pointer;
-    }
-
-    .terminal-console summary::marker { color: var(--accent); }
-    .terminal-body { padding: 0 1rem 1rem; }
-
-    .terminal-output {
-      max-block-size: 15rem;
-      margin: 0.75rem 0;
-      overflow: auto;
-      white-space: pre-wrap;
-      font: 0.875rem/1.55 var(--mono);
-    }
-
-    .terminal-output:empty { margin: 0; }
-    .terminal-output p { margin-block: 0.5rem; }
-
-    .terminal-command {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 0.4rem;
-    }
-
-    .terminal-command input {
-      flex: 1 1 10rem;
-      min-inline-size: 4rem;
-      max-inline-size: 100%;
-      min-block-size: 2.75rem;
-      padding: 0.5rem 0.65rem;
-      border: 1px solid var(--control);
-      border-radius: 0.3rem;
-      background: var(--page);
-      color: var(--ink);
-      font: 0.875rem/1.45 var(--mono);
-    }
-
-    .contact-copy { max-width: 58ch; }
-    #contact:has(a) .contact-copy { display: none; }
-    .footer { padding-block: 1.25rem; border-top: 1px solid var(--line); }
-    .footer a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
-
-    @media (max-width: 43rem) {
-      .hero, .project-grid, .skills-list { grid-template-columns: minmax(0, 1fr); }
-    }
-  </style>
-</head>
-<body id="top">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top"><span class="prompt" aria-hidden="true">&gt;_</span><span id="name">Systems portfolio</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <h1 id="hero-title">Linux systems &amp; self-hosting</h1>
-        <p class="intro">I build a custom Arch Linux ISO and run a homelab for storage and backups.</p>
-        <div class="actions">
-          <a href="#projects" class="button button-primary">View projects</a>
-          <a href="#contact" class="button">Contact</a>
-        </div>
-      </div>
-
-      <section class="profile" id="about" aria-labelledby="about-title">
-        <h2 class="profile-title" id="about-title">About</h2>
-        <div class="profile-body">
-          <p class="prompt" aria-hidden="true">$ cat ~/about.txt</p>
-          <p id="about-copy">I use Arch Linux and work with Bash and Git. My projects span Linux image customization, self-hosted services, and programming practice.</p>
-          <!-- Add a short verified bio, education, or location here when ready. -->
-        </div>
-      </section>
-    </section>
-
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Selected projects</h2>
-      <div class="project-grid">
-        <article class="project">
-          <h3>Umbrella-Corporation_OS</h3>
-          <p>A custom Arch Linux live ISO built with archiso, with development tools included in the image.</p>
-          <p class="tools">Arch Linux · archiso</p>
-          <!-- <a href="YOUR_UMBRELLA_PROJECT_URL">View Umbrella-Corporation_OS</a> -->
-        </article>
-        <article class="project">
-          <h3>Homelab Server</h3>
-          <p>A self-hosted setup for home services, with storage and backups on personal hardware.</p>
-          <p class="tools">Self-hosting · Storage · Backups</p>
-          <!-- <a href="YOUR_HOMELAB_PROJECT_URL">View the homelab write-up</a> -->
-        </article>
-        <article class="project">
-          <h3>AI Chatbot</h3>
-          <p>A Python chat interface for experimenting with language models.</p>
-          <p class="tools">Python</p>
-          <!-- <a href="YOUR_CHATBOT_PROJECT_URL">View the AI Chatbot</a> -->
-        </article>
-        <article class="project">
-          <h3>Java Archives</h3>
-          <p>A collection of Java exercises and practice programs.</p>
-          <p class="tools">Java</p>
-          <!-- <a href="YOUR_JAVA_ARCHIVE_URL">View the Java archive</a> -->
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="skills" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
-      <dl class="skills-list">
-        <div><dt>Linux</dt><dd>Arch Linux, systemd, archiso</dd></div>
-        <div><dt>Programming</dt><dd>Bash, Python, Java</dd></div>
-        <div><dt>Infrastructure</dt><dd>Git, Docker, self-hosting</dd></div>
-      </dl>
-    </section>
-
-    <section class="section" id="terminal" aria-labelledby="terminal-title" hidden>
-      <h2 id="terminal-title">Terminal</h2>
-      <details class="terminal-console">
-        <summary>Open the portfolio terminal</summary>
-        <div class="terminal-body">
-          <p id="terminal-hint">Type <code>help</code> to see the available commands.</p>
-          <div class="terminal-output" id="terminal-output" role="log" aria-label="Terminal output" tabindex="-1"></div>
-          <form id="terminal-form">
-            <label for="terminal-input">Command</label>
-            <div class="terminal-command">
-              <input type="text" id="terminal-input" aria-describedby="terminal-hint" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160">
-              <button type="submit" class="button">Run</button>
-            </div>
-          </form>
-        </div>
-      </details>
-    </section>
-
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contact</h2>
-      <p class="contact-copy">Contact details will be added here.</p>
-      <div class="actions">
-        <!-- <a class="button button-primary" href="mailto:YOUR_EMAIL">Email</a> -->
-        <!-- <a class="button" href="YOUR_GITHUB_URL">GitHub</a> -->
-        <!-- <a class="button" href="YOUR_LINKEDIN_URL">LinkedIn</a> -->
-        <!-- <a class="button" href="YOUR_RESUME_URL">Résumé</a> -->
-      </div>
-    </section>
-
-    <footer class="footer">
-      <a href="#top">Back to top</a>
-    </footer>
-  </main>
-
-  <script>
-    const terminalForm = document.getElementById('terminal-form');
-    const terminalInput = document.getElementById('terminal-input');
-    const terminalOutput = document.getElementById('terminal-output');
-    const commands = new Map([
-      ['help', () => [...commands.keys(), 'clear'].join(', ')],
-      ['whoami', () => document.getElementById('name').textContent],
-      ['about', () => document.getElementById('about-copy').textContent],
-      ['skills', () => Array.from(document.querySelectorAll('#skills dd'), (item) => item.textContent).join('\n')],
-      ['projects', () => Array.from(document.querySelectorAll('#projects h3'), (item) => item.textContent).join('\n')],
-      ['contact', () => 'See the Contact section for details.'],
-      ['neofetch', () => 'Portfolio theme: Arch Linux\nDisplay: Web terminal'],
-    ]);
-    terminalForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const input = terminalInput.value.trim();
-      terminalInput.value = '';
-      terminalInput.focus();
-      if (!input) return;
-
-      const command = input.toLowerCase();
-      if (command === 'clear') {
-        terminalOutput.replaceChildren();
-        terminalOutput.tabIndex = -1;
-        return;
-      }
-
-      const entry = document.createElement('p');
-      const prompt = document.createElement('span');
-      prompt.className = 'prompt';
-      prompt.textContent = '$ ';
-      const reply = commands.get(command);
-      entry.append(prompt, input, '\n', reply ? reply() : 'Command not found. Type help to see the available commands.');
-      terminalOutput.append(entry);
-      if (terminalOutput.childElementCount > 30) terminalOutput.firstElementChild.remove();
-      terminalOutput.tabIndex = 0;
-      terminalOutput.scrollTop = terminalOutput.scrollHeight;
-    });
-
-    document.getElementById('terminal').hidden = false;
   </script>
+</head>
+
+<body class="bg-[#121315] text-[#e3e2e5]">
+  <h1 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;">Rohit Kumar Ranjan - Cybersecurity Student Portfolio</h1>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
+
 </html>
